@@ -1,0 +1,53 @@
+%%time
+!pip install -q condacolab
+
+import condacolab
+condacolab.install()
+
+%%time
+!mamba install -c conda-forge rdkit
+
+from rdkit import Chem
+import numpy as np
+import pandas as pd
+from rdkit.Chem.Draw import IPythonConsole
+from rdkit.Chem import Draw
+IPythonConsole.ipython_useSVG=True
+
+mol = Chem.MolFromSmiles("CCCCC")
+mol
+%%time
+!pip install chemfp -i https://chemfp.com/packages/
+
+!wget https://raw.githubusercontent.com/PatWalters/datafiles/main/chembl_drugs.smi
+!rdkit2fps --morgan --output chembl_drugs.fps chembl_drugs.smi
+!ls
+
+imatinib_smiles = 'Cc1ccc(cc1Nc2nccc(n2)c3cccnc3)NC(=O)c4ccc(cc4)CN5CCN(CC5)C'
+imatinib_mol = Chem.MolFromSmiles(imatinib_smiles)
+imatinib_mol
+
+!simsearch -k 5 --query 'Cc1ccc(cc1Nc2nccc(n2)c3cccnc3)NC(=O)c4ccc(cc4)CN5CCN(CC5)C' -o imatinib_sims.txt chembl_drugs.fps
+
+!head -10 imatinib_sims.txt
+
+df = pd.read_csv("imatinib_sims.txt",skiprows=6,sep="\t",usecols=range(2,12),header=None)
+df
+arr = np.arange(len(df.columns)) % 2
+arr
+
+name = df.iloc[:, arr == 0]
+sim = df.iloc[:, arr == 1]
+sim_df = pd.lreshape(df,{"Name": name, "Sim" : sim})
+sim_df
+
+drug_df = pd.read_csv("chembl_drugs.smi",sep=" ",names=["SMILES","Name"])
+drug_df
+
+hit_df = sim_df.merge(drug_df,on="Name")
+hit_df
+
+!pip install mols2grid
+hit_df = hit_df.round(2)
+import mols2grid
+mols2grid.display(hit_df,subset=["img","Name","Sim"])
