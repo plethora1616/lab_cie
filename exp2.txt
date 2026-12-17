@@ -1,9 +1,6 @@
 %%time
 !pip install -q condacolab
 
-import condacolab
-condacolab.install()
-
 %%time
 !mamba install -c conda-forge rdkit
 
@@ -16,6 +13,7 @@ IPythonConsole.ipython_useSVG=True
 
 mol = Chem.MolFromSmiles("CCCCC")
 mol
+
 %%time
 !pip install chemfp -i https://chemfp.com/packages/
 
