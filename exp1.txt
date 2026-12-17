@@ -29,10 +29,8 @@ phenotype[genotypes[:, associated_snp_index_1] == 1] = np.random.binomial(1, 0.4
 associated_snp_index_2 = 150
 phenotype[genotypes[:, associated_snp_index_2] == 2] = np.random.binomial(1, 0.7, sum(genotypes[:, associated_snp_index_2] == 2))
 phenotype[genotypes[:, associated_snp_index_2] == 1] = np.random.binomial(1, 0.45, sum(genotypes[:, associated_snp_index_2] == 1))
-
+snp_names = [f"SNP_{i}" for i in range(num_snps)]
 # Create DataFrame for genotypes
-
-
 genotype_df = pd.DataFrame(genotypes, columns=snp_names)
 
 # Create DataFrame for phenotype
