@@ -46,6 +46,7 @@ display(genotype_df.head())
 
 print("\nFirst 5 rows of Phenotypes:")
 display(phenotype_df.head())
+
 from scipy.stats import chi2_contingency
 
 p_values = []
