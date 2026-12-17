@@ -1,0 +1,83 @@
+import numpy as np
+import pandas as pd
+
+# Set random seed for reproducibility
+np.random.seed(42)
+
+# Define parameters
+num_individuals = 500
+num_snps = 1000
+
+# Simulate genotypes (0, 1, 2 for AA, AG, GG)
+# Assuming minor allele frequency (MAF) of around 0.3 for simplicity
+genotypes = np.random.choice([0, 1, 2], size=(num_individuals, num_snps), p=[0.49, 0.42, 0.09])
+
+# Simulate a binary phenotype (e.g., disease status)
+# Let's assume a few SNPs are associated with the disease
+
+# Create a baseline disease probability
+base_disease_prob = 0.2
+phenotype = np.random.binomial(1, base_disease_prob, num_individuals)
+
+# Introduce association for a few SNPs
+# SNP at index 50 is associated
+associated_snp_index_1 = 50
+phenotype[genotypes[:, associated_snp_index_1] == 2] = np.random.binomial(1, 0.6, sum(genotypes[:, associated_snp_index_1] == 2))
+phenotype[genotypes[:, associated_snp_index_1] == 1] = np.random.binomial(1, 0.4, sum(genotypes[:, associated_snp_index_1] == 1))
+
+# SNP at index 150 is also associated
+associated_snp_index_2 = 150
+phenotype[genotypes[:, associated_snp_index_2] == 2] = np.random.binomial(1, 0.7, sum(genotypes[:, associated_snp_index_2] == 2))
+phenotype[genotypes[:, associated_snp_index_2] == 1] = np.random.binomial(1, 0.45, sum(genotypes[:, associated_snp_index_2] == 1))
+
+# Create DataFrame for genotypes
+
+
+genotype_df = pd.DataFrame(genotypes, columns=snp_names)
+
+# Create DataFrame for phenotype
+phenotype_df = pd.DataFrame({'Individual_ID': range(num_individuals), 'Disease_Status': phenotype})
+
+print(f"Genotype data shape: {genotype_df.shape}")
+print(f"Phenotype data shape: {phenotype_df.shape}")
+
+print("\nFirst 5 rows of Genotypes:")
+display(genotype_df.head())
+
+print("\nFirst 5 rows of Phenotypes:")
+display(phenotype_df.head())
+from scipy.stats import chi2_contingency
+
+p_values = []
+
+# Merge genotype and phenotype data for easier processing
+# For simplicity, we'll assume the rows correspond to the same individuals
+full_data = genotype_df.copy()
+full_data['Disease_Status'] = phenotype_df['Disease_Status']
+
+for snp_col in snp_names:
+    # Create a contingency table: counts of each genotype (0, 1, 2) in cases and controls
+    contingency_table = pd.crosstab(full_data[snp_col], full_data['Disease_Status'])
+
+    # Perform chi-squared test
+    # chi2_contingency returns chi2, p_value, degrees_freedom, expected_freq
+    if not contingency_table.empty and contingency_table.sum().sum() > 0:
+        try:
+            chi2, p_value, _, _ = chi2_contingency(contingency_table)
+            p_values.append(p_value)
+        except ValueError: # Handle cases where a row/col is all zeros, which chi2_contingency might fail on
+            p_values.append(1.0) # Assign a high p-value if test cannot be performed
+    else:
+        p_values.append(1.0) # Assign a high p-value if table is empty
+
+# Create a DataFrame for results
+gwas_results = pd.DataFrame({
+    'SNP': snp_names,
+    'P_Value': p_values
+})
+
+# Sort by P_Value to see the most significant associations
+gwas_results = gwas_results.sort_values(by='P_Value').reset_index(drop=True)
+
+print("GWAS Results (top 10 most significant SNPs):")
+display(gwas_results.head(10))
