@@ -1,0 +1,20 @@
+!pip install omicverse
+!pip install torch_geometric
+import omicverse as ov
+ov.utils.ov_plot_set()
+ov.utils.download_geneid_annotation_pair()
+data=ov.utils.read('https://raw.githubusercontent.com/Starlitnightly/Pyomic/master/sample/
+counts.txt',index_col=0,header=1)
+data.columns=[i.split('/')[-1].replace('.bam','') for i in data.columns]
+data.head()
+data=ov.bulk.Matrix_ID_mapping(data,'genesets/pair_GRCm39.tsv')
+data.head()
+dds=ov.bulk.pyDEG(data)
+dds.drop_duplicates_index()
+print('... drop_duplicate s_index success')
+treatment_groups=['4-3','4-4']
+control_groups=['1--1','1--2']
+result=dds.deg_analysis(treatment_groups,control_groups,method='DEseq2')
+print(result.shape)
+result=result.loc[result['log2(BaseMean)']>1]
+print(result.shape)
