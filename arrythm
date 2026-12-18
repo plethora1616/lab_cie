@@ -1,0 +1,20 @@
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.preprocessing import StandardScaler
+from sklearn.model_selection import train_test_split
+from tensorflow.keras.utils import to_categorical
+import numpy as np
+from tensorflow.keras.models import Sequential
+from tensorflow.keras.layers import Conv1D, MaxPooling1D, Flatten, Dense, Dropout
+from sklearn.metrics import classification_report, confusion_matrix, accuracy_score
+from sklearn.utils import class_weight
+!wget -O arrhythmia.data https://archive.ics.uci.edu/ml/machine-learningdatabases/arrhythmia/arrhythmia.data
+df = pd.read_csv('arrhythmia.data', header=None, na_values='?')
+X = df.iloc[:, :-1]
+y = df.iloc[:, -1]
+df
+missing_percentage = X.isnull().sum() / len(X) * 100
+high_missing_cols = missing_percentage[missing_percentage > 50].index
+X_cleaned = X.drop(columns=high_missing_cols)
+X_imputed = X_cleaned.fillna(X_cleaned.mean())
+print(f"Shape of X after imputation: {X_imputed.shape}")
